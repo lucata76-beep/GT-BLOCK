@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--white);font-family:var(--font-body);touch-action:none;position:fixed;inset:0}
-#app{height:100vh;height:100dvh;max-width:640px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;
+#app{height:100vh;height:100dvh;max-width:640px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:8px;
   padding:max(env(safe-area-inset-top),8px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px);
   position:relative;z-index:1}
 #bgwrap{position:fixed;inset:0;z-index:0;background:var(--bg)}
@@ -51,6 +51,16 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-b
   clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);border-top:3px solid var(--orange);border-left:3px solid var(--orange);touch-action:none}
 .cbtn svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .cbtn.on{background:#43607c}
+#aids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.abtn{position:relative;height:46px;border:0;padding:0 6px;color:var(--white);background:rgba(44,62,80,.9);font-family:var(--font-title);font-weight:800;font-size:13px;letter-spacing:.03em;min-width:0;overflow:hidden;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);border-top:3px solid var(--cyan);border-left:3px solid var(--cyan);touch-action:none}
+.abtn svg{display:none;width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.abtn .n{font-size:19px;color:var(--yellow);min-width:12px;font-variant-numeric:tabular-nums}
+.abtn.off{opacity:.4}
+.abtn.act{background:#43607c;border-top-color:var(--yellow);border-left-color:var(--yellow)}
+@media (min-width:430px){.abtn svg{display:block}}
+#ver{margin-top:auto;font-size:11px;letter-spacing:.1em;color:#9fb0c0;text-align:center}
 #hint{display:none;text-align:center;font-size:13px;color:#9fb0c0;letter-spacing:.04em}
 @media (hover:hover) and (pointer:fine){ #controls{display:none} #hint{display:block} }
 .ov{position:fixed;inset:0;z-index:10;display:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:center;
@@ -117,15 +127,21 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-b
       <div class="box"><span class="lbl">Righe</span><span class="val" id="vLines">0</span></div>
       <div class="box"><span class="lbl">Livello</span><span class="val small" id="vLevel">SGROSSATURA</span></div>
       <div class="box"><span class="lbl">Prossimo</span><canvas id="nextC"></canvas></div>
+      <div id="ver"></div>
     </aside>
   </main>
+  <div id="aids">
+    <button class="abtn" data-aid="bomb" aria-label="Bomba"><svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="6.5"/><path d="M15.5 9.5L19 6M19 6l1.5-1.5M17.5 4.5l2 2"/></svg>BOMBA<span class="n">0</span></button>
+    <button class="abtn" data-aid="pick" aria-label="Scelta"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 17h6M17 14v6"/></svg>SCELTA<span class="n">0</span></button>
+    <button class="abtn" data-aid="fill" aria-label="Riempitore"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8v8H8z"/></svg>RIEMPITORE<span class="n">0</span></button>
+  </div>
   <nav id="controls">
     <button class="cbtn" data-act="left" aria-label="Sinistra"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>SINISTRA</button>
     <button class="cbtn" data-act="right" aria-label="Destra"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>DESTRA</button>
     <button class="cbtn" data-act="rot" aria-label="Ruota"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>RUOTA</button>
     <button class="cbtn" data-act="down" aria-label="Scendi"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>SCENDI</button>
   </nav>
-  <div id="hint">← → muovi &nbsp;·&nbsp; ↑ ruota &nbsp;·&nbsp; ↓ scendi &nbsp;·&nbsp; P pausa &nbsp;·&nbsp; M suono</div>
+  <div id="hint">← → muovi &nbsp;·&nbsp; ↑ ruota &nbsp;·&nbsp; ↓ scendi &nbsp;·&nbsp; P pausa &nbsp;·&nbsp; M suono &nbsp;·&nbsp; B bomba &nbsp;·&nbsp; S scelta &nbsp;·&nbsp; R riempitore</div>
 </div>
 
 <section id="ovStart" class="ov show"><div class="ovin">
@@ -139,6 +155,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-b
   <button id="btnHelpStart" class="btn2">COME SI GIOCA</button>
   <div class="sub">Nessun suono? Controlla il tasto silenzioso.</div>
   <div class="ig">@gtcnclab</div>
+  <div class="ig" id="verStart"></div>
 </div></section>
 
 <section id="ovPause" class="ov"><div class="ovin">
@@ -177,6 +194,10 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-b
     <h3>Scopo</h3><p>Incastra i pezzi da 3, 4 e 5 quadratini che cadono (7 forme diverse) e completa le righe: le righe complete spariscono.</p>
     <h3>Telefono</h3><p>SINISTRA e DESTRA muovono il pezzo (tieni premuto per ripetere). RUOTA lo gira in senso orario. SCENDI (tieni premuto) lo fa scendere veloce.</p>
     <h3>Tastiera</h3><p>Frecce sinistra e destra muovono, freccia su ruota, freccia giù scende. P o Esc mettono in pausa, M accende o spegne il suono.</p>
+    <h3>Aiuti</h3><p>Ogni 10 righe ricevi un aiuto a caso tra tre. Ne puoi tenere al massimo 3: se sei già al massimo, quello nuovo si perde. I tre pulsanti sopra i comandi mostrano quanti ne hai (tasti B, S, R da tastiera).</p>
+    <p><b>BOMBA</b>: svuota tutto il campo; il pezzo che cade resta. Non dà punti.</p>
+    <p><b>SCELTA</b>: il gioco si ferma e vedi i 7 pezzi. SINISTRA e DESTRA scorrono, SCENDI conferma (oppure tocca due volte il pezzo). Il pezzo scelto arriva dopo quello che sta cadendo. Pausa (P o Esc) annulla senza perdere l’aiuto.</p>
+    <p><b>RIEMPITORE</b>: il gioco si ferma e riempi 3 caselle vuote, una alla volta. Muovi il cursore con i comandi o toccando il campo, poi conferma con il pulsante RIEMPITORE (tastiera: Invio). Le righe che si completano spariscono senza punti.</p>
     <h3>Ombra e prossimo</h3><p>Il contorno ciano mostra dove atterra il pezzo. PROSSIMO mostra quello che arriva dopo.</p>
     <h3>Punti</h3><p>1 riga 100, 2 righe 250, 3 righe 450, 4 righe 700, moltiplicati per il numero del livello. In più, 1 punto per ogni riga percorsa con SCENDI.</p>
     <h3>Livelli</h3><p>Ogni 10 righe sale il livello: Sgrossatura, Semifinitura, Finitura. I pezzi scendono più veloci e la musica cambia tonalità.</p>
@@ -211,7 +232,10 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
 (function (root) {
   'use strict';
 
+  var VERSION = '0.4';
   var COLS = 12, ROWS = 22;
+  var AID_EVERY = 10, AID_MAX = 3, AID_FILLS = 3;
+  var AIDS = ['bomb', 'pick', 'fill'];
   var LOCK_MS = 500, LOCK_MAX_RESETS = 15, CLEAR_MS = 160;
   var LINES_PER_LEVEL = 10;
   var LINE_POINTS = [0, 100, 250, 450, 700];
@@ -334,7 +358,10 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     lock: [['A3', 90]],
     lines: [['A4', 50], ['C5', 50], ['E5', 50], ['A5', 50]],
     level: [['A4', 110], ['E5', 110], ['A5', 160]],
-    over: [['A5', 160], ['E5', 160], ['C5', 160], ['A4', 260]]
+    over: [['A5', 160], ['E5', 160], ['C5', 160], ['A4', 260]],
+    aid: [['C5', 60], ['E5', 60], ['A5', 130]],
+    bomb: [['A4', 60], ['E4', 60], ['A3', 60], ['A2', 220]],
+    fill: [['E4', 50], ['A4', 70]]
   };
 
   var RULES = [
@@ -352,6 +379,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     var g = {
       board: emptyBoard(), cur: null, next: null, bag: [],
       score: 0, lines: 0, level: 1, over: false,
+      aids: { bomb: 0, pick: 0, fill: 0 }, fillLeft: 0, fillUsed: false,
       clearRows: [], clearTimer: 0,
       gravityTimer: 0, lockTimer: 0, lockResets: 0, lowest: 0,
       events: []
@@ -390,6 +418,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     g.reset = function () {
       g.board = emptyBoard(); g.bag = []; g.score = 0; g.lines = 0; g.level = 1;
       g.over = false; g.clearRows = []; g.clearTimer = 0; g.events = [];
+      g.aids = { bomb: 0, pick: 0, fill: 0 }; g.fillLeft = 0; g.fillUsed = false;
       g.next = bagNext();
       spawn();
     };
@@ -441,16 +470,83 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
       }
     }
 
+    function aidTotal() { return g.aids.bomb + g.aids.pick + g.aids.fill; }
+    function giveAid() {
+      if (aidTotal() >= AID_MAX) { emit('aidfull'); return; }
+      var t = AIDS[Math.min(AIDS.length - 1, Math.floor(rng() * AIDS.length))];
+      g.aids[t]++; emit('aid', t);
+    }
+    g.aidTotal = aidTotal;
+    function canUseAid() { return !g.over && g.cur && g.clearTimer <= 0 && g.fillLeft <= 0; }
+
+    /* BOMBA: svuota il campo (il pezzo che cade resta) */
+    g.useBomb = function () {
+      if (!canUseAid() || g.aids.bomb < 1) return false;
+      g.aids.bomb--; g.board = emptyBoard(); emit('bomb');
+      return true;
+    };
+
+    /* SCELTA: il pezzo scelto prende il posto del "prossimo" */
+    g.choosePiece = function (type) {
+      if (!canUseAid() || g.aids.pick < 1 || !SHAPES[type]) return false;
+      g.aids.pick--; g.next = type; emit('pick', type);
+      return true;
+    };
+
+    /* RIEMPITORE: 3 caselle vuote, una alla volta; non si usano le caselle del pezzo che cade */
+    function isCurCell(x, y) {
+      var c = g.cur ? cellsOf(g.cur.m, g.cur.x, g.cur.y) : [], i;
+      for (i = 0; i < c.length; i++) if (c[i][0] === x && c[i][1] === y) return true;
+      return false;
+    }
+    g.canFillCell = function (x, y) {
+      return x >= 0 && x < COLS && y >= 0 && y < ROWS && !g.board[y][x] && !isCurCell(x, y);
+    };
+    function emptyCount() {
+      var n = 0, x, y;
+      for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (g.canFillCell(x, y)) n++;
+      return n;
+    }
+    g.startFill = function () {
+      if (!canUseAid() || g.aids.fill < 1) return false;
+      var n = emptyCount(); if (!n) return false;
+      g.fillLeft = Math.min(AID_FILLS, n); g.fillUsed = false;
+      return true;
+    };
+    g.fillCell = function (x, y) {
+      if (g.fillLeft <= 0 || !g.canFillCell(x, y)) return false;
+      g.board[y][x] = 'F'; g.fillLeft--; emit('fill');
+      if (!g.fillUsed) { g.fillUsed = true; g.aids.fill--; }
+      if (g.fillLeft <= 0) endFill();
+      return true;
+    };
+    g.cancelFill = function () { if (g.fillLeft > 0) { g.fillLeft = 0; endFill(); } };
+    function endFill() {
+      g.fillLeft = 0;
+      var rows = [], r, i;
+      for (r = 0; r < ROWS; r++) if (g.board[r].every(function (v) { return v; })) rows.push(r);
+      if (!rows.length) return;
+      for (i = rows.length - 1; i >= 0; i--) g.board.splice(rows[i], 1);
+      for (i = 0; i < rows.length; i++) g.board.unshift(new Array(COLS).fill(0));
+      emit('fillclear', rows.length);
+      /* il campo e' scivolato: il pezzo che cade riparte dall'alto */
+      var t = g.cur.type; g.cur = newPiece(t);
+      g.gravityTimer = 0; g.lockTimer = 0; g.lockResets = 0; g.lowest = g.cur.y;
+      if (collides(g.board, g.cur.m, g.cur.x, g.cur.y)) { g.over = true; emit('over'); }
+    }
+
     function finishClear() {
       var n = g.clearRows.length, i;
       g.score += LINE_POINTS[n] * g.level;
       for (i = g.clearRows.length - 1; i >= 0; i--) g.board.splice(g.clearRows[i], 1);
       for (i = 0; i < n; i++) g.board.unshift(new Array(COLS).fill(0));
       g.clearRows = []; g.clearTimer = 0;
+      var before = Math.floor(g.lines / AID_EVERY);
       g.lines += n;
       emit('lines', n);
       var lv = levelFromLines(g.lines);
       if (lv > g.level) { g.level = lv; emit('level', lv); }
+      if (Math.floor(g.lines / AID_EVERY) > before) giveAid();
       spawn();
     }
 
@@ -493,7 +589,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     rotCW: rotCW, cellsOf: cellsOf, newPiece: newPiece, collides: collides, emptyBoard: emptyBoard,
     speedMs: speedMs, levelName: levelName, levelFromLines: levelFromLines,
     melodyFlat: melodyFlat, noteToMidi: noteToMidi, noteFreq: noteFreq, musicForLevel: musicForLevel,
-    createGame: createGame
+    createGame: createGame, VERSION: VERSION, AIDS: AIDS, AID_MAX: AID_MAX, AID_EVERY: AID_EVERY, AID_FILLS: AID_FILLS
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -596,7 +692,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
   };
 
   /* ---------- Disegno ---------- */
-  var TONES = { I3: '#2f4357', L3: '#3a5167', O: '#2C3E50', I4: '#34495e', P: '#31475c', U: '#3c4f62', X: '#28394a' };
+  var TONES = { I3: '#2f4357', L3: '#3a5167', O: '#2C3E50', I4: '#34495e', P: '#31475c', U: '#3c4f62', X: '#28394a', F: '#4a5a68' };
   var dpr = Math.min(window.devicePixelRatio || 1, 3);
   var cell = 24, fieldCv = $('field'), fctx = fieldCv.getContext('2d'), nextCv = $('nextC'), nctx = nextCv.getContext('2d');
   var blockCache = {};
@@ -622,6 +718,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     else if (type === 'P') { c.arc(m, m, r * 0.32, 0, Math.PI * 2); }
     else if (type === 'U') { c.moveTo(m - r, m - r); c.lineTo(m - r, m + r * 0.4); c.arc(m, m + r * 0.4, r, Math.PI, 0, true); c.lineTo(m + r, m - r); }
     else if (type === 'X') { c.moveTo(m - r, m - r); c.lineTo(m + r, m + r); c.moveTo(m + r, m - r); c.lineTo(m - r, m + r); }
+    else if (type === 'F') { c.moveTo(m, m - r); c.lineTo(m + r, m); c.lineTo(m, m + r); c.lineTo(m - r, m); c.closePath(); }
     stroke();
     c.restore();
   }
@@ -671,6 +768,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     c.globalAlpha = 1;
   }
 
+  $('ver').textContent = 'v' + G.VERSION; $('verStart').textContent = 'v' + G.VERSION;
   var game = G.createGame();
   var state = 'start';
 
@@ -704,8 +802,134 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
         c.fillStyle = 'rgba(255,122,0,.55)'; c.fillRect(0, g.clearRows[r] * s + s * 0.42, W, s * 0.16);
       }
     }
+    drawAidLayer(c, s, W, H);
     renderNext();
   }
+
+  /* ---------- Aiuti: BOMBA, SCELTA, RIEMPITORE ---------- */
+  var AID_NAME = { bomb: 'BOMBA', pick: 'SCELTA', fill: 'RIEMPITORE' };
+  var pickIdx = 0, fillCur = { x: 0, y: 0 }, toast = { text: '', until: 0 };
+  var FONT = '"Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow","Roboto Condensed",system-ui,sans-serif';
+  function showToast(t) { toast.text = t; toast.until = performance.now() + 1800; }
+  /* casella di un pezzo nella schermata SCELTA, in unita' di cella: 4 per riga, 3 caselle di larghezza */
+  function pickSlot(i) { return { x: (i % 4) * 3, y: 5 + Math.floor(i / 4) * 5, w: 3, h: 5 }; }
+  function drawText(c, txt, cx, y, size, color) {
+    c.font = '800 ' + Math.round(size) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = color; c.fillText(txt, cx, y);
+  }
+  function drawAidLayer(c, s, W, H) {
+    var i, x, y;
+    if (state === 'pick') {
+      c.fillStyle = 'rgba(16,18,22,.95)'; c.fillRect(0, 0, W, H);
+      drawText(c, 'SCELTA', W / 2, s * 2, s * 1.1, '#FFC700');
+      drawText(c, 'PROSSIMO PEZZO', W / 2, s * 3.3, s * 0.8, '#F5F5F2');
+      var ps = Math.round(s * 0.6);
+      for (i = 0; i < G.ORDER.length; i++) {
+        var sl = pickSlot(i), t = G.ORDER[i], m = G.SHAPES[t], cells = G.cellsOf(m, 0, 0), minX = 99, maxX = -1, minY = 99, maxY = -1, k;
+        for (k = 0; k < cells.length; k++) { minX = Math.min(minX, cells[k][0]); maxX = Math.max(maxX, cells[k][0]); minY = Math.min(minY, cells[k][1]); maxY = Math.max(maxY, cells[k][1]); }
+        var bw = (maxX - minX + 1) * ps, bh = (maxY - minY + 1) * ps;
+        var ox = sl.x * s + (sl.w * s - bw) / 2 - minX * ps, oy = sl.y * s + (sl.h * s - bh) / 2 - minY * ps, b = block(t, ps);
+        c.fillStyle = i === pickIdx ? 'rgba(64,207,232,.14)' : 'rgba(44,62,80,.35)';
+        c.fillRect(sl.x * s + 3, sl.y * s + 3, sl.w * s - 6, sl.h * s - 6);
+        c.strokeStyle = i === pickIdx ? '#40CFE8' : 'rgba(44,62,80,.9)'; c.lineWidth = i === pickIdx ? 3 : 1;
+        c.strokeRect(sl.x * s + 3, sl.y * s + 3, sl.w * s - 6, sl.h * s - 6);
+        for (k = 0; k < cells.length; k++) c.drawImage(b, ox + cells[k][0] * ps, oy + cells[k][1] * ps);
+      }
+      drawText(c, 'SINISTRA / DESTRA = SCEGLI', W / 2, s * 17, s * 0.7, '#c9d2da');
+      drawText(c, 'SCENDI = CONFERMA', W / 2, s * 18.2, s * 0.7, '#c9d2da');
+      drawText(c, 'PAUSA = ANNULLA', W / 2, s * 19.4, s * 0.7, '#c9d2da');
+    } else if (state === 'fill') {
+      var blink = 0.5 + 0.5 * Math.sin(performance.now() / 160);
+      c.fillStyle = 'rgba(255,199,0,.10)';
+      for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (game.canFillCell(x, y)) c.fillRect(x * s + 1, y * s + 1, s - 2, s - 2);
+      c.lineWidth = Math.max(2, s * 0.12); c.strokeStyle = 'rgba(64,207,232,' + (0.55 + 0.45 * blink) + ')';
+      c.strokeRect(fillCur.x * s + c.lineWidth / 2, fillCur.y * s + c.lineWidth / 2, s - c.lineWidth, s - c.lineWidth);
+      c.fillStyle = 'rgba(16,18,22,.86)'; c.fillRect(0, 0, W, s * 2.6);
+      drawText(c, 'RIEMPITORE: ANCORA ' + game.fillLeft, W / 2, s * 0.9, s * 0.85, '#FFC700');
+      drawText(c, 'RIEMPITORE = RIEMPI \u00b7 PAUSA = FINE', W / 2, s * 1.9, s * 0.62, '#c9d2da');
+    }
+    if (toast.until > performance.now()) {
+      c.fillStyle = 'rgba(16,18,22,.88)'; c.fillRect(0, s * 8, W, s * 2);
+      drawText(c, toast.text, W / 2, s * 9, s * 0.95, '#FFC700');
+    }
+  }
+  var lastAids = '';
+  function updateAids() {
+    var a = game.aids, key = a.bomb + ',' + a.pick + ',' + a.fill + state, i, bs = document.querySelectorAll('.abtn');
+    if (key === lastAids) return; lastAids = key;
+    for (i = 0; i < bs.length; i++) {
+      var k = bs[i].getAttribute('data-aid'), n = a[k];
+      bs[i].querySelector('.n').textContent = n;
+      bs[i].classList.toggle('off', n < 1 && !((state === 'pick' && k === 'pick') || (state === 'fill' && k === 'fill')));
+      bs[i].classList.toggle('act', (state === 'pick' && k === 'pick') || (state === 'fill' && k === 'fill'));
+    }
+  }
+  function modeOver() { if (game.over) { state = 'play'; endGame(); } }
+  function leaveMode() { state = 'play'; lastT = 0; lastAids = ''; updatePanel(); render(); }
+  function cancelMode() {
+    if (state === 'fill') { game.cancelFill(); processEvents(); }
+    if (state === 'pick' || state === 'fill') leaveMode();
+    modeOver();
+  }
+  function confirmMode() {
+    if (state === 'pick') {
+      if (game.choosePiece(G.ORDER[pickIdx])) { processEvents(); leaveMode(); showToast('PROSSIMO: ' + G.ORDER[pickIdx]); }
+    } else if (state === 'fill') {
+      if (game.fillCell(fillCur.x, fillCur.y)) { processEvents(); if (game.fillLeft <= 0) { leaveMode(); modeOver(); } else { lastAids = ''; updatePanel(); render(); } }
+    }
+  }
+  function modeAct(act) {
+    if (state === 'pick') {
+      var n = G.ORDER.length;
+      if (act === 'left') pickIdx = (pickIdx + n - 1) % n;
+      else if (act === 'right') pickIdx = (pickIdx + 1) % n;
+      else if (act === 'down') { confirmMode(); return; }
+      else return;
+      audio.sfx('move'); render();
+    } else if (state === 'fill') {
+      if (act === 'left') fillCur.x = Math.max(0, fillCur.x - 1);
+      else if (act === 'right') fillCur.x = Math.min(COLS - 1, fillCur.x + 1);
+      else if (act === 'rot') fillCur.y = Math.max(0, fillCur.y - 1);
+      else if (act === 'down') fillCur.y = Math.min(ROWS - 1, fillCur.y + 1);
+      audio.sfx('move'); render();
+    }
+  }
+  function useAid(kind) {
+    if (state === 'pick' && kind === 'pick') { confirmMode(); return; }
+    if (state === 'fill' && kind === 'fill') { confirmMode(); return; }
+    if (state !== 'play' || game.over || game.clearTimer > 0 || game.aids[kind] < 1) return;
+    held.left = held.right = held.down = false; updateButtons();
+    if (kind === 'bomb') {
+      if (game.useBomb()) { processEvents(); showToast('BOMBA!'); }
+    } else if (kind === 'pick') {
+      var ix = G.ORDER.indexOf(game.next); pickIdx = ix < 0 ? 0 : ix; state = 'pick';
+    } else if (kind === 'fill') {
+      if (!game.startFill()) return;
+      var x, y, found = false;
+      for (y = ROWS - 1; y >= 0 && !found; y--) for (x = 0; x < COLS && !found; x++) if (game.canFillCell(x, y)) { fillCur = { x: x, y: y }; found = true; }
+      state = 'fill';
+    }
+    lastAids = ''; updatePanel(); render();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.abtn'), function (b) {
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); useAid(b.getAttribute('data-aid')); });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+  /* tocco diretto sul campo: sceglie il pezzo / sposta il cursore; un secondo tocco sulla stessa casella conferma */
+  fieldCv.addEventListener('pointerdown', function (e) {
+    if (state !== 'pick' && state !== 'fill') return;
+    e.preventDefault();
+    var r = fieldCv.getBoundingClientRect(), cx = (e.clientX - r.left) / r.width * COLS, cy = (e.clientY - r.top) / r.height * ROWS, i;
+    if (state === 'pick') {
+      for (i = 0; i < G.ORDER.length; i++) {
+        var sl = pickSlot(i);
+        if (cx >= sl.x && cx < sl.x + sl.w && cy >= sl.y && cy < sl.y + sl.h) { if (i === pickIdx) confirmMode(); else { pickIdx = i; audio.sfx('move'); render(); } return; }
+      }
+    } else {
+      var fx = Math.max(0, Math.min(COLS - 1, Math.floor(cx))), fy = Math.max(0, Math.min(ROWS - 1, Math.floor(cy)));
+      if (fx === fillCur.x && fy === fillCur.y) confirmMode(); else { fillCur = { x: fx, y: fy }; audio.sfx('move'); render(); }
+    }
+  });
 
   function renderNext() {
     var c = nctx, ns = Math.round((nextCv._cs || 12) * dpr);
@@ -731,6 +955,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
   }
   function updatePanel() {
     setVal('vScore', game.score); setVal('vLines', game.lines); setVal('vLevel', G.levelName(game.level));
+    updateAids();
   }
 
   /* ---------- Classifica online (Supabase, solo su azione del giocatore) ---------- */
@@ -812,10 +1037,11 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     bgTimer = 0; bgSet(bgPick(), true);
     game.reset(); audio.level = 1; audio.restartTrack();
     state = 'play'; show('ovStart', false); show('ovOver', false); show('ovPause', false);
-    held.left = held.right = held.down = false; updateButtons();
+    held.left = held.right = held.down = false; updateButtons(); lastAids = ''; toast.until = 0;
     lastT = 0; audio.startMusic(); updatePanel(); render();
   }
   function pauseGame() {
+    if (state === 'pick' || state === 'fill') cancelMode();
     if (state !== 'play') return;
     state = 'pause'; audio.stopMusic();
     if (audio.ctx && audio.ctx.state === 'running' && audio.ctx.suspend) { try { audio.ctx.suspend(); } catch (e) {} }
@@ -845,6 +1071,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     for (i = 0; i < bs.length; i++) { var a = bs[i].getAttribute('data-act'); bs[i].classList.toggle('on', !!held[a]); }
   }
   function press(act, now) {
+    if (state === 'pick' || state === 'fill') { modeAct(act); return; }
     if (state !== 'play') return;
     if (act === 'rot') { game.rotate(); return; }
     held[act] = true; since[act] = now; lastRep[act] = now;
@@ -877,10 +1104,14 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
       if (!e.repeat) press(keyMap[k], performance.now());
       return;
     }
-    if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); if (state === 'play') pauseGame(); else if (state === 'pause') resumeGame(); return; }
+    if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); if (state === 'play') pauseGame(); else if (state === 'pick' || state === 'fill') cancelMode(); else if (state === 'pause') resumeGame(); return; }
+    if (k === 'b' || k === 'B') { useAid('bomb'); return; }
+    if (k === 's' || k === 'S') { useAid('pick'); return; }
+    if (k === 'r' || k === 'R') { useAid('fill'); return; }
     if (k === 'm' || k === 'M') { audio.setOn(!audio.on); return; }
     if (k === 'Enter' || k === ' ') {
       e.preventDefault();
+      if (state === 'pick' || state === 'fill') { confirmMode(); return; }
       if ((state === 'start' || state === 'over') && !$('ovLb').classList.contains('show')) startGame(); else if (state === 'pause') resumeGame();
     }
   });
@@ -889,7 +1120,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
   $('btnPlay').addEventListener('click', startGame);
   $('btnAgain').addEventListener('click', startGame);
   $('ovPause').addEventListener('click', resumeGame);
-  $('btnPause').addEventListener('click', function () { if (state === 'play') pauseGame(); else if (state === 'pause') resumeGame(); });
+  $('btnPause').addEventListener('click', function () { if (state === 'play') pauseGame(); else if (state === 'pick' || state === 'fill') cancelMode(); else if (state === 'pause') resumeGame(); });
   $('btnAudio').addEventListener('click', function () { audio.init(); audio.setOn(!audio.on); });
 
   /* Regole e uscita */
@@ -897,7 +1128,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
   $('btnHelpPause').addEventListener('click', function (e) { e.stopPropagation(); show('ovHelp', true); });
   $('btnHelpBack').addEventListener('click', function () { show('ovHelp', false); });
   $('btnExit').addEventListener('click', function () {
-    if (state === 'play') pauseGame();
+    if (state === 'play' || state === 'pick' || state === 'fill') pauseGame();
     if (state === 'pause') show('ovExit', true);
   });
   $('btnExitNo').addEventListener('click', function () { show('ovExit', false); });
@@ -918,9 +1149,28 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
   window.addEventListener('pagehide', pauseGame);
 
   /* ---------- Ciclo di gioco ---------- */
+  function processEvents() {
+    var ev = game.drainEvents(), i;
+    for (i = 0; i < ev.length; i++) {
+      if (ev[i].name === 'level') { audio.level = ev[i].value; }
+    }
+    for (i = 0; i < ev.length; i++) {
+      var n = ev[i].name;
+      if (n === 'move' || n === 'rotate' || n === 'lock') audio.sfx(n);
+      else if (n === 'lines') audio.sfx('lines');
+      else if (n === 'level') audio.sfx('level');
+      else if (n === 'aid') { audio.sfx('aid'); showToast('AIUTO: ' + AID_NAME[ev[i].value]); }
+      else if (n === 'aidfull') showToast('SCORTA AIUTI PIENA');
+      else if (n === 'bomb') audio.sfx('bomb');
+      else if (n === 'pick') audio.sfx('rotate');
+      else if (n === 'fill') audio.sfx('fill');
+      else if (n === 'fillclear') audio.sfx('lines');
+    }
+  }
   var lastT = 0;
   function frame(now) {
     window.requestAnimationFrame(frame);
+    if (state === 'fill' || state === 'pick') { render(); return; }
     if (state !== 'play') return;
     if (!lastT) lastT = now;
     var dt = Math.min(100, now - lastT); lastT = now;
@@ -931,16 +1181,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
       if (now - since[a] >= 170 && now - lastRep[a] >= 50) { lastRep[a] = now; game.move(a === 'left' ? -1 : 1); }
     }
     game.update(dt, !!held.down);
-    var ev = game.drainEvents(), i;
-    for (i = 0; i < ev.length; i++) {
-      if (ev[i].name === 'level') { audio.level = ev[i].value; }
-    }
-    for (i = 0; i < ev.length; i++) {
-      var n = ev[i].name;
-      if (n === 'move' || n === 'rotate' || n === 'lock') audio.sfx(n);
-      else if (n === 'lines') audio.sfx('lines');
-      else if (n === 'level') audio.sfx('level');
-    }
+    processEvents();
     updatePanel(); render();
     if (game.over) endGame();
   }
