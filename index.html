@@ -192,10 +192,10 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;overscroll-b
   <div class="big" style="text-align:center;width:100%">COME SI GIOCA</div>
   <div class="help">
     <h3>Scopo</h3><p>Incastra i pezzi da 3, 4 e 5 quadratini che cadono (7 forme diverse) e completa le righe: le righe complete spariscono.</p>
-    <h3>Telefono</h3><p>SINISTRA e DESTRA muovono il pezzo (tieni premuto per ripetere). RUOTA lo gira in senso orario. SCENDI (tieni premuto) lo fa scendere veloce.</p>
+    <h3>Telefono</h3><p>SINISTRA e DESTRA muovono il pezzo (tieni premuto per ripetere). RUOTA lo gira in senso orario. SCENDI, tenuto premuto un istante, lo fa scendere veloce.</p>
     <h3>Tastiera</h3><p>Frecce sinistra e destra muovono, freccia su ruota, freccia giù scende. P o Esc mettono in pausa, M accende o spegne il suono.</p>
-    <h3>Aiuti</h3><p>Ogni 10 righe ricevi un aiuto a caso tra tre. Ne puoi tenere al massimo 3: se sei già al massimo, quello nuovo si perde. I tre pulsanti sopra i comandi mostrano quanti ne hai (tasti B, S, R da tastiera).</p>
-    <p><b>BOMBA</b>: svuota tutto il campo; il pezzo che cade resta. Non dà punti.</p>
+    <h3>Aiuti</h3><p>Ci sono tre aiuti: BOMBA, SCELTA e RIEMPITORE. A inizio partita ne hai 1 per tipo. Ogni 10 righe completate ne ricevi 1 in più, a caso. Di ciascun tipo puoi tenerne al massimo 5; se uno è già a 5 esce uno degli altri. Gli aiuti non danno punti e non contano come righe. I tre pulsanti sopra i comandi mostrano quanti ne hai; da tastiera B, S, R.</p>
+    <p><b>BOMBA</b>: svuota tutto il campo; il pezzo che cade resta.</p>
     <p><b>SCELTA</b>: il gioco si ferma e vedi i 7 pezzi. SINISTRA e DESTRA scorrono, SCENDI conferma (oppure tocca due volte il pezzo). Il pezzo scelto arriva dopo quello che sta cadendo. Pausa (P o Esc) annulla senza perdere l’aiuto.</p>
     <p><b>RIEMPITORE</b>: il gioco si ferma e riempi 3 caselle vuote, una alla volta. Muovi il cursore con i comandi o toccando il campo, poi conferma con il pulsante RIEMPITORE (tastiera: Invio). Le righe che si completano spariscono senza punti.</p>
     <h3>Ombra e prossimo</h3><p>Il contorno ciano mostra dove atterra il pezzo. PROSSIMO mostra quello che arriva dopo.</p>
@@ -232,9 +232,10 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
 (function (root) {
   'use strict';
 
-  var VERSION = '0.4';
+  var VERSION = '0.5';
   var COLS = 12, ROWS = 22;
-  var AID_EVERY = 10, AID_MAX = 3, AID_FILLS = 3;
+  var AID_EVERY = 10, AID_MAX = 5, AID_FILLS = 3;
+  var SOFT_MS = 90, SOFT_DELAY = 150; /* discesa veloce: ms per riga e attesa prima che parta */
   var AIDS = ['bomb', 'pick', 'fill'];
   var LOCK_MS = 500, LOCK_MAX_RESETS = 15, CLEAR_MS = 160;
   var LINES_PER_LEVEL = 10;
@@ -379,7 +380,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     var g = {
       board: emptyBoard(), cur: null, next: null, bag: [],
       score: 0, lines: 0, level: 1, over: false,
-      aids: { bomb: 0, pick: 0, fill: 0 }, fillLeft: 0, fillUsed: false,
+      aids: { bomb: 1, pick: 1, fill: 1 }, fillLeft: 0, fillUsed: false,
       clearRows: [], clearTimer: 0,
       gravityTimer: 0, lockTimer: 0, lockResets: 0, lowest: 0,
       events: []
@@ -418,7 +419,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     g.reset = function () {
       g.board = emptyBoard(); g.bag = []; g.score = 0; g.lines = 0; g.level = 1;
       g.over = false; g.clearRows = []; g.clearTimer = 0; g.events = [];
-      g.aids = { bomb: 0, pick: 0, fill: 0 }; g.fillLeft = 0; g.fillUsed = false;
+      g.aids = { bomb: 1, pick: 1, fill: 1 }; g.fillLeft = 0; g.fillUsed = false;
       g.next = bagNext();
       spawn();
     };
@@ -472,8 +473,9 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
 
     function aidTotal() { return g.aids.bomb + g.aids.pick + g.aids.fill; }
     function giveAid() {
-      if (aidTotal() >= AID_MAX) { emit('aidfull'); return; }
-      var t = AIDS[Math.min(AIDS.length - 1, Math.floor(rng() * AIDS.length))];
+      var open = AIDS.filter(function (k) { return g.aids[k] < AID_MAX; });
+      if (!open.length) { emit('aidfull'); return; }
+      var t = open[Math.min(open.length - 1, Math.floor(rng() * open.length))];
       g.aids[t]++; emit('aid', t);
     }
     g.aidTotal = aidTotal;
@@ -559,7 +561,8 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
       }
       if (!g.cur) return;
       var base = speedMs(g.level);
-      var interval = soft ? Math.min(50, base) : base;
+      var interval = soft ? Math.min(SOFT_MS, base) : base;
+      if (soft && g.gravityTimer > interval) g.gravityTimer = interval; /* il tempo gia' accumulato non si converte in tante righe in un colpo */
       if (grounded()) {
         g.gravityTimer = 0;
         g.lockTimer += dt;
@@ -589,7 +592,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
     rotCW: rotCW, cellsOf: cellsOf, newPiece: newPiece, collides: collides, emptyBoard: emptyBoard,
     speedMs: speedMs, levelName: levelName, levelFromLines: levelFromLines,
     melodyFlat: melodyFlat, noteToMidi: noteToMidi, noteFreq: noteFreq, musicForLevel: musicForLevel,
-    createGame: createGame, VERSION: VERSION, AIDS: AIDS, AID_MAX: AID_MAX, AID_EVERY: AID_EVERY, AID_FILLS: AID_FILLS
+    createGame: createGame, VERSION: VERSION, AIDS: AIDS, AID_MAX: AID_MAX, AID_EVERY: AID_EVERY, AID_FILLS: AID_FILLS, SOFT_MS: SOFT_MS, SOFT_DELAY: SOFT_DELAY
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1160,7 +1163,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
       else if (n === 'lines') audio.sfx('lines');
       else if (n === 'level') audio.sfx('level');
       else if (n === 'aid') { audio.sfx('aid'); showToast('AIUTO: ' + AID_NAME[ev[i].value]); }
-      else if (n === 'aidfull') showToast('SCORTA AIUTI PIENA');
+      else if (n === 'aidfull') showToast('AIUTI AL MASSIMO');
       else if (n === 'bomb') audio.sfx('bomb');
       else if (n === 'pick') audio.sfx('rotate');
       else if (n === 'fill') audio.sfx('fill');
@@ -1180,7 +1183,7 @@ Array.prototype.forEach.call(document.querySelectorAll("img[data-img]"),function
       a = d;
       if (now - since[a] >= 170 && now - lastRep[a] >= 50) { lastRep[a] = now; game.move(a === 'left' ? -1 : 1); }
     }
-    game.update(dt, !!held.down);
+    game.update(dt, !!held.down && now - since.down >= G.SOFT_DELAY);
     processEvents();
     updatePanel(); render();
     if (game.over) endGame();
